@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Migrasi Data GAS ke Supabase</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f6f3ec; color: #132220; padding: 24px; max-width: 720px; margin: auto; }
+    .card { background: #fff; border: 1px solid #e3dfd5; border-radius: 16px; padding: 20px; }
+    input, button { padding: 10px 14px; border-radius: 10px; font-size: 14px; }
+    input { width: 100%; border: 1px solid #ccc; margin: 6px 0 12px; box-sizing: border-box; }
+    button { background: #0b3b36; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    pre { background: #111; color: #86efac; padding: 12px; border-radius: 10px; overflow: auto; font-size: 12px; }
+  </style>
+  <script src="supabase-bridge.js"></script>
+</head>
+<body>
+  <div class="card">
+    <h2>Migrasi State Google Apps Script &rarr; Supabase</h2>
+    <p>Supabase URL: <code>https://xumdxqvkcfwuotzqxuqd.supabase.co</code></p>
+    <label>URL Web App GAS (opsional, untuk menarik data lama):</label>
+    <input id="gasUrl" value="https://script.google.com/macros/s/AKfycbzOG-B9FzCF9HTIwAbomIFRQMe-91LScSzeHJdnLPepCv3q8WEbfX71qhYPhd5vNz_W/exec">
+    <button onclick="runMigrate()">Mulai Migrasi ke Supabase</button>
+    <pre id="log">Siap...</pre>
+  </div>
+  <script>
+    async function runMigrate() {
+      const log = document.getElementById('log');
+      const gasUrl = document.getElementById('gasUrl').value.trim();
+      log.textContent = 'Mengambil data dari GAS...';
+      try {
+        const res = await fetch(gasUrl + '?action=getState&key=maktabah_sync_v1');
+        const json = await res.json();
+        const data = json && json.data ? json.data : json;
+        log.textContent = 'Menyimpan ke Supabase app_state...';
+        await window.MaktabahSupabase.saveState(data, 'maktabah_sync_v1');
+        log.textContent = 'Berhasil migrasi ke Supabase!\n' + JSON.stringify(data, null, 2).slice(0, 1000);
+      } catch (err) {
+        log.textContent = 'Gagal: ' + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
